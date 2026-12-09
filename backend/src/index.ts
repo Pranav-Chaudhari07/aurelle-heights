@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
 import { cors } from "@elysiajs/cors";
-const { PORT = "4000", MAIL_TO, CORS_ORIGIN = "*" } = process.env;
+const { PORT = "4000", MAIL_TO, CORS_ORIGIN = "*", SITE_ORIGIN = "https://" + "aurelle-heights.vercel.app" } = process.env;
 const mailConfigured = Boolean(MAIL_TO);
 const formSubmitUrl = "https://" + "formsubmit.co/ajax/" + MAIL_TO;
 const app = new Elysia()
@@ -11,9 +11,8 @@ const app = new Elysia()
 if (!mailConfigured) { set.status = 503; return { error: "Email is not configured. Please set MAIL_TO." }; }
 const { name, email, phone, date, message, apartment } = body;
 try {
-const res = await fetch(formSubmitUrl, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name, email, phone, date, residence: apartment ?? "-", message: message || "(none)", _subject: "Viewing request - " + (apartment ?? "Aurelle Heights") + " - " + name, _template: "table", _replyto: email, _autoresponse: "Hi " + name + ", thank you for your interest in Aurelle Heights. We received your viewing request for " + date + " and will confirm shortly." }) });
-const data: any = await res.json().catch(() => ({}));
-console.log("FormSubmit response:", res.status, JSON.stringify(data));
+const res = await fetch(formSubmitUrl, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", Origin: SITE_ORIGIN, Referer: SITE_ORIGIN + "/", "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36" }, body: JSON.stringify({ name, email, phone, date, residence: apartment ?? "-", message: message || "(none)", _subject: "Viewing request - " + (apartment ?? "Aurelle Heights") + " - " + name, _template: "table", _replyto: email, _autoresponse: "Hi " + name + ", thank you for your interest in Aurelle Heights. We received your viewing request for " + date + " and will confirm shortly." }) });
+const raw = await res.text(); console.log("FormSubmit response:", res.status, raw.slice(0, 500)); let data: any = {}; try { data = JSON.parse(raw); } catch {}
 if (!res.ok || String(data?.success) !== "true") { set.status = 502; return { error: data?.message ?? "We could not send your request right now. Please try again." }; }
 return { ok: true };
 } catch (err) { console.error("FormSubmit send failed:", err); set.status = 502; return { error: "We could not send your request right now. Please try again." }; }
