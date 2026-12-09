@@ -1,13 +1,14 @@
 # Render Blueprint for the Bun + Elysia backend.
-# In Render: New > Blueprint > select this repo. Then set the secret env vars
-# (SMTP_USER, SMTP_PASS, MAIL_TO) in the dashboard — never commit them.
+# Render has no native bun runtime, so use the Node runtime and
+# install Bun via npm into ./.bun-tools during build, then run with it.
 services:
   - type: web
     name: aurelle-heights-api
-    runtime: bun
+    runtime: node
+    plan: free
     rootDir: backend
-    buildCommand: bun install
-    startCommand: bun src/index.ts
+    buildCommand: npm install --prefix .bun-tools bun && ./.bun-tools/node_modules/.bin/bun install
+    startCommand: ./.bun-tools/node_modules/.bin/bun src/index.ts
     healthCheckPath: /health
     envVars:
       - key: SMTP_HOST
