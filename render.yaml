@@ -1,0 +1,24 @@
+# Render Blueprint for the Bun + Elysia backend.
+# In Render: New > Blueprint > select this repo. Then set the secret env vars
+# (SMTP_USER, SMTP_PASS, MAIL_TO) in the dashboard — never commit them.
+services:
+  - type: web
+    name: aurelle-heights-api
+    runtime: bun
+    rootDir: backend
+    buildCommand: bun install
+    startCommand: bun src/index.ts
+    healthCheckPath: /health
+    envVars:
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_TO
+        sync: false
+      - key: CORS_ORIGIN
+        value: "*"
